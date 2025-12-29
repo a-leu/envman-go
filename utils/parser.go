@@ -79,12 +79,77 @@ func parseLine(line string) (*model.EnvVar, error) {
 	}
 
 	// Validate value
-	// TODO: implement
-	_ = value
+	hasQuotes, err := isValueWithQuotes(value)
+	if err != nil {
+		return nil, err
+	}
+
+	if !hasQuotes {
+		// can be no spaces here
+		if strings.Contains(value, " ") {
+			return nil, fmt.Errorf("spaces without quotes in value")
+		}
+	}
 
 	return model.NewEnvVar(key, value), nil
 }
 
 func isASCIILetter(r rune) bool {
 	return (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z')
+}
+
+func isValueWithQuotes(value string) (bool, error) {
+	if len(value) == 0 {
+		return false, nil
+	}
+
+	// Count unescaped quotes
+	unescapedQuoteCount := countUnescapedQuotes(value)
+
+	if unescapedQuoteCount%2 != 0 {
+		return false, fmt.Errorf("unclosed quote")
+	}
+
+	hasQuotes := false
+	if unescapedQuoteCount > 0 {
+		// Check if first char is quote
+		if value[0] != '"' {
+			return false, fmt.Errorf("quotes must be at start and end")
+		}
+		// Check if last char is unescaped quote
+		if !isUnescapedQuoteAt(value, len(value)-1) {
+			return false, fmt.Errorf("quotes must be at start and end")
+		}
+		hasQuotes = true
+	}
+
+	return hasQuotes, nil
+}
+
+// countUnescapedQuotes counts quotes that are not escaped with backslash
+func countUnescapedQuotes(s string) int {
+	count := 0
+	for i := 0; i < len(s); i++ {
+		if s[i] == '"' && !isEscaped(s, i) {
+			count++
+		}
+	}
+	return count
+}
+
+// isUnescapedQuoteAt checks if there's an unescaped quote at position i
+func isUnescapedQuoteAt(s string, i int) bool {
+	if i < 0 || i >= len(s) {
+		return false
+	}
+	return s[i] == '"' && !isEscaped(s, i)
+}
+
+// isEscaped checks if char at position i is escaped (preceded by odd number of backslashes)
+func isEscaped(s string, i int) bool {
+	backslashCount := 0
+	for j := i - 1; j >= 0 && s[j] == '\\'; j-- {
+		backslashCount++
+	}
+	return backslashCount%2 == 1
 }
