@@ -3,16 +3,10 @@ package utils
 import (
 	"a-leu/envman/model"
 	"bufio"
-	"errors"
 	"fmt"
 	"os"
 	"strings"
 	"unicode"
-)
-
-var (
-	ErrFirstCharMustBeASCIILetter = errors.New("first letter must be a letter")
-	ErrInvalidVarName             = errors.New("invalid variable name")
 )
 
 func ParseFile(filename string) (*model.EnvSet, error) {
