@@ -8,85 +8,76 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var compare = &cobra.Command{
-	Use:   "compare",
-	Short: "Comparison of two .env files",
+const (
+	colorRed    = "\033[31m"
+	colorGreen  = "\033[32m"
+	colorYellow = "\033[33m"
+	colorCyan   = "\033[36m"
+	colorReset  = "\033[0m"
+)
+
+var compareCmd = &cobra.Command{
+	Use:   "compare <file1> <file2>",
+	Short: "Compare two .env files",
+	Long:  "Compare two .env files and show differences, including keys with different values and keys unique to each file.",
 	Args:  cobra.ExactArgs(2),
-	Run: func(cmd *cobra.Command, args []string) {
-
-		filename1, filename2 := args[0], args[1]
-
-		envSet1, err := utils.ParseFile(filename1)
-		if err != nil {
-			fmt.Println(err)
-			return
-		}
-
-		envSet2, err := utils.ParseFile(filename2)
-		if err != nil {
-			fmt.Println(err)
-			return
-		}
-
-		printComparisonResult(envSet1, envSet2, filename1, filename2)
-	},
+	Run:   runCompare,
 }
 
 func init() {
-	rootCmd.AddCommand(compare)
+	rootCmd.AddCommand(compareCmd)
 }
 
-func printComparisonResult(set1, set2 *model.EnvSet, filename1, filename2 string) {
-	vars1 := set1.GetVars()
-	vars2 := set2.GetVars()
+func runCompare(cmd *cobra.Command, args []string) {
+	filename1, filename2 := args[0], args[1]
 
-	var different []string
-	var onlyInFirst []string
-	var onlyInSecond []string
-
-	// Check in first set
-	for _, key := range set1.GetKeys() {
-		if v2, exists := vars2[key]; exists {
-			if vars1[key].GetValue() != v2.GetValue() {
-				different = append(different, key)
-			}
-		} else {
-			onlyInFirst = append(onlyInFirst, key)
-		}
+	envSet1, err := utils.ParseFile(filename1)
+	if err != nil {
+		fmt.Println(err)
+		return
 	}
 
-	// Check in second set
-	for _, key := range set2.GetKeys() {
-		if _, exists := vars1[key]; !exists {
-			onlyInSecond = append(onlyInSecond, key)
-		}
+	envSet2, err := utils.ParseFile(filename2)
+	if err != nil {
+		fmt.Println(err)
+		return
 	}
 
-	// Print results
-	if len(different) > 0 {
-		fmt.Printf("\nDIFFERENT VALUES")
-		for _, key := range different {
-			fmt.Printf("\n  %s:\n", key)
-			fmt.Printf("    %s: %s\n", filename1, vars1[key].GetValue())
-			fmt.Printf("    %s: %s\n", filename2, vars2[key].GetValue())
-		}
+	result := envSet1.Compare(envSet2)
+	printComparisonResult(result, filename1, filename2)
+}
+
+func printComparisonResult(result *model.ComparisonResult, filename1, filename2 string) {
+	if result.IsIdentical() {
+		fmt.Printf("%s%s Files are identical%s\n", colorGreen, "✓", colorReset)
+		return
 	}
 
-	if len(onlyInFirst) > 0 {
-		fmt.Printf("\nONLY IN %s\n", filename1)
-		for _, key := range onlyInFirst {
-			fmt.Printf("  %s=%s\n", key, vars1[key].GetValue())
-		}
+	printDifferentValues(result.Different, filename1, filename2)
+	printOnlyInFile(result.OnlyInFirst, filename1, colorYellow, "←")
+	printOnlyInFile(result.OnlyInSecond, filename2, colorCyan, "→")
+}
+
+func printDifferentValues(different []model.DiffEntry, filename1, filename2 string) {
+	if len(different) == 0 {
+		return
 	}
 
-	if len(onlyInSecond) > 0 {
-		fmt.Printf("\nONLY IN %s\n", filename2)
-		for _, key := range onlyInSecond {
-			fmt.Printf("  %s=%s\n", key, vars2[key].GetValue())
-		}
+	fmt.Printf("\n%s%s DIFFERENT VALUES%s\n", colorRed, "≠", colorReset)
+	for _, entry := range different {
+		fmt.Printf("  %s%s%s:\n", colorRed, entry.Key, colorReset)
+		fmt.Printf("    %s← %s:%s %s\n", colorYellow, filename1, colorReset, entry.Value1)
+		fmt.Printf("    %s→ %s:%s %s\n", colorCyan, filename2, colorReset, entry.Value2)
+	}
+}
+
+func printOnlyInFile(vars []*model.EnvVar, filename, color, arrow string) {
+	if len(vars) == 0 {
+		return
 	}
 
-	if len(different) == 0 && len(onlyInFirst) == 0 && len(onlyInSecond) == 0 {
-		fmt.Println("Env files are identical")
+	fmt.Printf("\n%s%s ONLY IN %s%s\n", color, arrow, filename, colorReset)
+	for _, v := range vars {
+		fmt.Printf("  %s%s%s=%s\n", color, v.GetKey(), colorReset, v.GetValue())
 	}
 }
