@@ -9,11 +9,12 @@ import (
 )
 
 var listCmd = &cobra.Command{
-	Use:   "list",
-	Short: "Shows a list of all envs",
-	Long:  "Shows a list of all environment variables in the file",
-	Args:  cobra.ExactArgs(1),
-	Run:   runList,
+	Use:     "list",
+	Short:   "Shows a list of all envs",
+	Long:    "Shows a list of all environment variables in the file",
+	Aliases: []string{"l"},
+	Args:    cobra.ExactArgs(1),
+	Run:     runList,
 }
 
 func init() {

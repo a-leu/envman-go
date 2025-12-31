@@ -17,11 +17,12 @@ const (
 )
 
 var compareCmd = &cobra.Command{
-	Use:   "compare <file1> <file2>",
-	Short: "Compare two .env files",
-	Long:  "Compare two .env files and show differences, including keys with different values and keys unique to each file.",
-	Args:  cobra.ExactArgs(2),
-	Run:   runCompare,
+	Use:     "compare <file1> <file2>",
+	Short:   "Compare two .env files",
+	Long:    "Compare two .env files and show differences, including keys with different values and keys unique to each file.",
+	Aliases: []string{"c"},
+	Args:    cobra.ExactArgs(2),
+	Run:     runCompare,
 }
 
 func init() {
