@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"a-leu/envman/model"
 	"a-leu/envman/utils"
 	"fmt"
 
@@ -19,10 +20,17 @@ var list = &cobra.Command{
 			return
 		}
 
-		envSet.PrintOrderedList()
+		printOrderedList(envSet)
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(list)
+}
+
+func printOrderedList(e *model.EnvSet) {
+	vars := e.GetVars()
+	for _, key := range e.GetKeys() {
+		fmt.Printf("%s%c%s\n", key, '=', vars[key].GetValue())
+	}
 }
