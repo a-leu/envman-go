@@ -8,14 +8,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const (
-	colorRed    = "\033[31m"
-	colorGreen  = "\033[32m"
-	colorYellow = "\033[33m"
-	colorCyan   = "\033[36m"
-	colorReset  = "\033[0m"
-)
-
 var compareCmd = &cobra.Command{
 	Use:     "compare <file1> <file2>",
 	Short:   "Compare two .env files",
@@ -52,13 +44,13 @@ func runCompare(cmd *cobra.Command, args []string) error {
 
 func printComparisonResult(result *model.ComparisonResult, filename1, filename2 string) {
 	if result.IsIdentical() {
-		fmt.Printf("%s%s Files are identical%s\n", colorGreen, "✓", colorReset)
+		fmt.Printf("%s\n", utils.Green("✓ Files are identical"))
 		return
 	}
 
 	printDifferentValues(result.Different, filename1, filename2)
-	printOnlyInFile(result.OnlyInFirst, filename1, colorYellow, "←")
-	printOnlyInFile(result.OnlyInSecond, filename2, colorCyan, "→")
+	printOnlyInFile(result.OnlyInFirst, filename1, utils.ColorYellow, "←")
+	printOnlyInFile(result.OnlyInSecond, filename2, utils.ColorCyan, "→")
 
 	fmt.Println()
 }
@@ -68,11 +60,11 @@ func printDifferentValues(different []model.DiffEntry, filename1, filename2 stri
 		return
 	}
 
-	fmt.Printf("\n%s%s DIFFERENT VALUES%s\n", colorRed, "≠", colorReset)
+	fmt.Printf("\n%s\n", utils.Red("≠ DIFFERENT VALUES"))
 	for _, entry := range different {
-		fmt.Printf("  %s%s%s:\n", colorRed, entry.Key, colorReset)
-		fmt.Printf("    %s← %s:%s %s\n", colorYellow, filename1, colorReset, entry.Value1)
-		fmt.Printf("    %s→ %s:%s %s\n", colorCyan, filename2, colorReset, entry.Value2)
+		fmt.Printf("  %s:\n", utils.Red(entry.Key))
+		fmt.Printf("    %s← %s:%s %s\n", utils.ColorYellow, filename1, utils.ColorReset, entry.Value1)
+		fmt.Printf("    %s→ %s:%s %s\n", utils.ColorCyan, filename2, utils.ColorReset, entry.Value2)
 	}
 }
 
@@ -81,8 +73,8 @@ func printOnlyInFile(vars []*model.EnvVar, filename, color, arrow string) {
 		return
 	}
 
-	fmt.Printf("\n%s%s ONLY IN %s%s\n", color, arrow, filename, colorReset)
+	fmt.Printf("\n%s%s ONLY IN %s%s\n", color, arrow, filename, utils.ColorReset)
 	for _, v := range vars {
-		fmt.Printf("  %s%s%s=%s\n", color, v.GetKey(), colorReset, v.GetValue())
+		fmt.Printf("  %s%s%s=%s\n", color, v.GetKey(), utils.ColorReset, v.GetValue())
 	}
 }
