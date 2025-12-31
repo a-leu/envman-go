@@ -31,7 +31,7 @@ func ParseFile(filename string) (*model.EnvSet, error) {
 			continue
 		}
 
-		envVar, err := parseLine(line)
+		envVar, err := parseLine(line, filename)
 		if err != nil {
 			return nil, fmt.Errorf("❌ parse error on line %d: %s\n%s", lineNum, err.Error(), line)
 		}
@@ -42,7 +42,7 @@ func ParseFile(filename string) (*model.EnvSet, error) {
 	return envSet, nil
 }
 
-func parseLine(line string) (*model.EnvVar, error) {
+func parseLine(line, source string) (*model.EnvVar, error) {
 
 	if !strings.Contains(line, "=") {
 		return nil, fmt.Errorf("missing '='")
@@ -85,7 +85,7 @@ func parseLine(line string) (*model.EnvVar, error) {
 		}
 	}
 
-	return model.NewEnvVar(key, value), nil
+	return model.NewEnvVar(key, value, source), nil
 }
 
 func isASCIILetter(r rune) bool {

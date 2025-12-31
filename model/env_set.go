@@ -1,7 +1,5 @@
 package model
 
-import "fmt"
-
 type EnvSet struct {
 	vars map[string]*EnvVar
 	keys []string // needed for ordered list
@@ -18,8 +16,10 @@ func (e *EnvSet) Set(envVar *EnvVar) {
 	e.vars[envVar.key] = envVar
 }
 
-func (e *EnvSet) PrintOrderedList() {
-	for _, key := range e.keys {
-		fmt.Printf("%s%c%s\n", key, '=', e.vars[key].value)
-	}
+func (e *EnvSet) GetVars() map[string]*EnvVar {
+	return e.vars
+}
+
+func (e *EnvSet) GetKeys() []string {
+	return e.keys
 }
