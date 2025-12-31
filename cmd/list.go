@@ -14,21 +14,23 @@ var listCmd = &cobra.Command{
 	Long:    "Shows a list of all environment variables in the file",
 	Aliases: []string{"l"},
 	Args:    cobra.ExactArgs(1),
-	Run:     runList,
+	RunE:    runList,
 }
 
 func init() {
 	rootCmd.AddCommand(listCmd)
 }
 
-func runList(cmd *cobra.Command, args []string) {
+func runList(cmd *cobra.Command, args []string) error {
 	envSet, err := utils.ParseFile(args[0])
 	if err != nil {
-		fmt.Println(err)
-		return
+		cmd.SilenceUsage = true
+		return err
 	}
 
 	printOrderedList(envSet)
+
+	return nil
 }
 
 func printOrderedList(e *model.EnvSet) {

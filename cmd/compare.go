@@ -22,30 +22,32 @@ var compareCmd = &cobra.Command{
 	Long:    "Compare two .env files and show differences, including keys with different values and keys unique to each file.",
 	Aliases: []string{"c"},
 	Args:    cobra.ExactArgs(2),
-	Run:     runCompare,
+	RunE:    runCompare,
 }
 
 func init() {
 	rootCmd.AddCommand(compareCmd)
 }
 
-func runCompare(cmd *cobra.Command, args []string) {
+func runCompare(cmd *cobra.Command, args []string) error {
 	filename1, filename2 := args[0], args[1]
 
 	envSet1, err := utils.ParseFile(filename1)
 	if err != nil {
-		fmt.Println(err)
-		return
+		cmd.SilenceUsage = true
+		return err
 	}
 
 	envSet2, err := utils.ParseFile(filename2)
 	if err != nil {
-		fmt.Println(err)
-		return
+		cmd.SilenceUsage = true
+		return err
 	}
 
 	result := envSet1.Compare(envSet2)
 	printComparisonResult(result, filename1, filename2)
+
+	return nil
 }
 
 func printComparisonResult(result *model.ComparisonResult, filename1, filename2 string) {

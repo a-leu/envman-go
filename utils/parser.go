@@ -33,7 +33,7 @@ func ParseFile(filename string) (*model.EnvSet, error) {
 
 		envVar, err := parseLine(line, filename)
 		if err != nil {
-			return nil, fmt.Errorf("❌ %s - parse error on line %d: %s\n%s", filename, lineNum, err.Error(), line)
+			return nil, fmt.Errorf("%s - parse error on line %d: %s\n%s", filename, lineNum, err.Error(), line)
 		}
 
 		envSet.Set(envVar)
