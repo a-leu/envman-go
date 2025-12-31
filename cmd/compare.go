@@ -56,6 +56,8 @@ func printComparisonResult(result *model.ComparisonResult, filename1, filename2 
 	printDifferentValues(result.Different, filename1, filename2)
 	printOnlyInFile(result.OnlyInFirst, filename1, colorYellow, "←")
 	printOnlyInFile(result.OnlyInSecond, filename2, colorCyan, "→")
+
+	fmt.Println()
 }
 
 func printDifferentValues(different []model.DiffEntry, filename1, filename2 string) {
