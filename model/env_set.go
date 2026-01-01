@@ -20,6 +20,10 @@ func (e *EnvSet) GetVars() map[string]*EnvVar {
 	return e.vars
 }
 
+func (e *EnvSet) Get(key string) *EnvVar {
+	return e.vars[key]
+}
+
 func (e *EnvSet) GetKeys() []string {
 	return e.keys
 }
